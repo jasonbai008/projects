@@ -257,6 +257,14 @@
       text-overflow: ellipsis;
     }
 
+    .ai-icon {
+      width: 14px;
+      height: 14px;
+      vertical-align: top;
+      margin-left: 4px;
+      margin-top: -1px;
+    }
+
     .url-label {
       font-size: 11px;
       color: var(--text-dim);
@@ -353,7 +361,7 @@
           :href="currentServer === 'Others' ? link.otherUrl : link.netlifyUrl"
           class="url-item" target="_blank">
           <div class="url-info">
-            <span class="url-host">{{ link.name }}</span>
+            <span class="url-host">{{ link.name }}<img v-if="link.ai" src="ai.svg" alt="AI" class="ai-icon" /></span>
             <span class="url-label">{{ formatUrl(currentServer === 'Others' ? link.otherUrl : link.netlifyUrl) }}</span>
           </div>
         </a>
@@ -402,18 +410,18 @@
             id: 'mod-featured',
             title: '精选项目',
             links: [
-              { name: 'Easy Maker', netlifyUrl: 'https://easy-maker.netlify.app', otherUrl: 'https://easy-maker.netlify.app' },
-              { name: 'Easy Deploy', netlifyUrl: 'https://easy-deployer.netlify.app', otherUrl: 'https://easy-deployer.netlify.app' },
-              { name: 'Easy Differ', netlifyUrl: 'https://easy-differ.netlify.app', otherUrl: 'https://easy-differ.pages.dev' },
-              { name: 'Easy Chat', netlifyUrl: 'https://jasonbai008.github.io/easy-chat', otherUrl: 'https://jasonbai008.github.io/easy-chat' },
-              { name: 'File Reader', netlifyUrl: 'https://filereader.pages.dev', otherUrl: 'https://filereader.pages.dev' },
+              { name: 'Easy Maker', netlifyUrl: 'https://easy-maker.netlify.app', otherUrl: 'https://easy-maker.netlify.app', ai: true },
+              { name: 'Easy Deploy', netlifyUrl: 'https://easy-deployer.netlify.app', otherUrl: 'https://easy-deployer.netlify.app', ai: true },
+              { name: 'Easy Differ', netlifyUrl: 'https://easy-differ.netlify.app', otherUrl: 'https://easy-differ.pages.dev', ai: true },
+              { name: 'Easy Chat', netlifyUrl: 'https://jasonbai008.github.io/easy-chat', otherUrl: 'https://jasonbai008.github.io/easy-chat', ai: true },
+              { name: 'File Reader', netlifyUrl: 'https://filereader.pages.dev', otherUrl: 'https://filereader.pages.dev', ai: true },
               { name: '印象文档', netlifyUrl: 'https://easy-markit.netlify.app', otherUrl: 'https://mark-me.pages.dev' },
               { name: '随心画板', netlifyUrl: 'https://easy-drawer.netlify.app', otherUrl: 'https://drawer.jasonbai.dpdns.org' },
-              { name: '智子 4.0 视频聊天搭子', netlifyUrl: 'https://zhizi4.netlify.app', otherUrl: 'https://jasonbai008.github.io/zhizi4' },
-              { name: '智子 3.0 语音聊天助手', netlifyUrl: 'https://zhizi3.netlify.app', otherUrl: 'https://jasonbai008.github.io/zhizi3' },
-              { name: '智子 2.0 智能体', netlifyUrl: 'https://zhizi2.netlify.app', otherUrl: 'https://jasonbai008.github.io/zhizi2' },
-              { name: '智子 1.0 你问我答', netlifyUrl: 'https://zhizi.netlify.app', otherUrl: 'https://zhiz.pages.dev' },
-              { name: '你说我写', netlifyUrl: 'https://live.jasonbai.dpdns.org/transcribe', otherUrl: 'https://live.jasonbai.dpdns.org/transcribe' },
+              { name: '智子 4.0 视频聊天搭子', netlifyUrl: 'https://zhizi4.netlify.app', otherUrl: 'https://jasonbai008.github.io/zhizi4', ai: true },
+              { name: '智子 3.0 语音聊天助手', netlifyUrl: 'https://zhizi3.netlify.app', otherUrl: 'https://jasonbai008.github.io/zhizi3', ai: true },
+              { name: '智子 2.0 智能体', netlifyUrl: 'https://zhizi2.netlify.app', otherUrl: 'https://jasonbai008.github.io/zhizi2', ai: true },
+              { name: '智子 1.0 你问我答', netlifyUrl: 'https://zhizi.netlify.app', otherUrl: 'https://zhiz.pages.dev', ai: true },
+              { name: '你说我写', netlifyUrl: 'https://live.jasonbai.dpdns.org/transcribe', otherUrl: 'https://live.jasonbai.dpdns.org/transcribe', ai: true },
             ]
           },
           {
@@ -424,7 +432,7 @@
               { name: '刘慈欣有声小说', netlifyUrl: 'https://fictions.netlify.app', otherUrl: 'https://jasonbai008.github.io/book' },
               { name: '球状闪电', netlifyUrl: 'https://jasonbai008.github.io/lightning', otherUrl: 'https://jasonbai008.github.io/lightning' },
               { name: '梁冬对话倪海厦', netlifyUrl: 'https://nihaixia.netlify.app', otherUrl: 'https://nihaixia.pages.dev' },
-              { name: '焦虑症的自救', netlifyUrl: 'https://weekes.netlify.app', otherUrl: 'https://jasonbai008.github.io/selfhelp' },
+              { name: '焦虑症的自救', netlifyUrl: 'https://weekes.netlify.app', otherUrl: 'https://jasonbai008.github.io/selfhelp', ai: true },
               { name: 'Sue\'s Songs', netlifyUrl: 'https://sue-songs.netlify.app', otherUrl: 'https://jasonbai008.github.io/sue-music' }
             ]
           },
@@ -434,8 +442,8 @@
             links: [
               { name: '韭菜看盘', netlifyUrl: 'https://chives.netlify.app', otherUrl: 'https://jasonbai008.github.io/chives' },
               { name: '工资刺客', netlifyUrl: 'https://salary-kit.netlify.app', otherUrl: 'https://salarykit.pages.dev' },
-              { name: '每月利息计算器', netlifyUrl: 'https://m-earn.netlify.app', otherUrl: 'https://m-earn.pages.dev' },
-              { name: 'QDII 额度助手', netlifyUrl: 'https://qdiie.netlify.app', otherUrl: 'https://jasonbai008.github.io/qdii' },
+              { name: '每月利息计算器', netlifyUrl: 'https://m-earn.netlify.app', otherUrl: 'https://m-earn.pages.dev', ai: true },
+              { name: 'QDII 额度助手', netlifyUrl: 'https://qdiie.netlify.app', otherUrl: 'https://jasonbai008.github.io/qdii', ai: true },
             ]
           },
           {
