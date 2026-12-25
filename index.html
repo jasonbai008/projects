@@ -10,6 +10,8 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#c9980a" />
   <link rel="apple-touch-icon" href="favicon.png" />
+  <!-- GitHub 丝带（github-fork-ribbon-css 插件） -->
+  <link rel="stylesheet" href="./gh-fork-ribbon.css" />
   <style>
     :root {
       --bg: #f5f5f7;
@@ -22,10 +24,6 @@
       --text: #1a1a1e;
       --text-dim: #969696;
       --text-mid: #6b6b7e;
-      --ok: #1a9e45;
-      --fail: #d93025;
-      --ok-glow: rgba(26, 158, 69, 0.25);
-      --fail-glow: rgba(217, 48, 37, 0.25);
       --radius: 14px;
       --radius-sm: 8px;
     }
@@ -154,35 +152,6 @@
       flex-shrink: 0;
     }
 
-    /* ── Btn ── */
-    .btn-check {
-      font-family: "Outfit", sans-serif;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-mid);
-      background: var(--bg-item);
-      border: 1px solid var(--border);
-      border-radius: 100px;
-      padding: 5px 14px;
-      cursor: pointer;
-      transition:
-        color 0.2s,
-        border-color 0.2s,
-        background 0.2s;
-      white-space: nowrap;
-    }
-
-    .btn-check:hover:not(:disabled) {
-      color: var(--gold);
-      border-color: var(--border-h);
-      background: var(--gold-dim);
-    }
-
-    .btn-check:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
     /* ── Server Toggle ── */
     .server-toggle-wrap {
       display: flex;
@@ -293,44 +262,6 @@
       text-overflow: ellipsis;
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.1);
-      flex-shrink: 0;
-      transition:
-        background 0.35s,
-        box-shadow 0.35s;
-    }
-
-    .dot.ok {
-      background: var(--ok);
-      box-shadow: 0 0 8px var(--ok-glow);
-    }
-
-    .dot.fail {
-      background: var(--fail);
-      box-shadow: 0 0 8px var(--fail-glow);
-    }
-
-    .dot.checking {
-      background: var(--gold);
-      animation: pulse 1s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-
-      0%,
-      100% {
-        opacity: 0.4;
-      }
-
-      50% {
-        opacity: 1;
-      }
-    }
-
     footer {
       text-align: center;
       padding: 32px 0 0;
@@ -373,10 +304,26 @@
     [v-cloak] {
       display: none;
     }
+
+    /* GitHub 丝带：颜色与主题色保持一致 */
+    .github-fork-ribbon:before,
+    .github-fork-ribbon:after {
+      background-color: var(--gold);
+    }
+
+    @media (max-width: 600px) {
+      .github-fork-ribbon {
+        display: none;
+      }
+    }
   </style>
 </head>
 
 <body>
+  <!-- 右上角 GitHub 丝带 -->
+  <a class="github-fork-ribbon right-top fixed" href="https://github.com/JasonBai008" target="_blank"
+    rel="noopener" data-ribbon="Find me on GitHub" title="Find me on GitHub">Find me on GitHub</a>
+
   <div id="app" class="wrap" v-cloak>
     <header>
       <div class="logo">{{ header.title }}</div>
@@ -395,21 +342,15 @@
     <div v-for="module in modules" :key="module.id" class="card" :id="module.id">
       <div class="card-head">
         <div class="section-title">{{ module.title }}({{ module.links.length }})</div>
-        <!-- 仅在支持检测的模块显示检测按钮 -->
-        <button v-if="module.canCheck" class="btn-check" :disabled="module.checking" @click="checkModule(module)">
-          {{ module.checking ? '检测中…' : (module.checked ? '重新检测' : '检测状态') }}
-        </button>
       </div>
       <div class="url-grid">
         <a v-for="(link, index) in module.links" :key="index"
           :href="currentServer === 'Others' ? link.otherUrl : link.netlifyUrl"
-          :class="['url-item', { 'detect-link': module.canCheck }]" target="_blank">
+          class="url-item" target="_blank">
           <div class="url-info">
             <span class="url-host">{{ link.name }}</span>
             <span class="url-label">{{ formatUrl(currentServer === 'Others' ? link.otherUrl : link.netlifyUrl) }}</span>
           </div>
-          <!-- 状态指示灯，仅在支持检测的模块显示 -->
-          <div v-if="module.canCheck" :class="['dot', link.status]"></div>
         </a>
       </div>
     </div>
@@ -437,135 +378,110 @@
           {
             id: 'social-media',
             title: '社交媒体',
-            canCheck: true,
-            checking: false,
-            checked: false,
             links: [
-              { name: '个人主页', netlifyUrl: 'https://jasonbai.netlify.app', otherUrl: 'https://jasonbai008.github.io/lubanseven', status: '' },
-              { name: '个人博客', netlifyUrl: 'https://baiblog.netlify.app', otherUrl: 'https://jasonbai008.github.io', status: '' },
-              { name: '作品集', netlifyUrl: 'https://jprojects.netlify.app', otherUrl: 'https://jprojects.pages.dev', status: '' }
+              { name: '个人主页', netlifyUrl: 'https://jasonbai.netlify.app', otherUrl: 'https://jasonbai008.github.io/lubanseven' },
+              { name: '个人博客', netlifyUrl: 'https://baiblog.netlify.app', otherUrl: 'https://jasonbai008.github.io' },
+              { name: '作品集', netlifyUrl: 'https://jprojects.netlify.app', otherUrl: 'https://jprojects.pages.dev' }
             ]
           },
           {
             id: 'repositories',
             title: '代码仓库',
-            canCheck: true,
-            checking: false,
-            checked: false,
             links: [
-              { name: 'JasonBai008', netlifyUrl: 'https://github.com/JasonBai008', otherUrl: 'https://github.com/JasonBai008', status: '' },
-              { name: 'JasonBai007', netlifyUrl: 'https://github.com/JasonBai007', otherUrl: 'https://github.com/JasonBai007', status: '' },
-              { name: 'LubanSeven', netlifyUrl: 'https://gitee.com/lubanseven', otherUrl: 'https://gitee.com/lubanseven', status: '' }
+              { name: 'JasonBai008', netlifyUrl: 'https://github.com/JasonBai008', otherUrl: 'https://github.com/JasonBai008' },
+              { name: 'JasonBai007', netlifyUrl: 'https://github.com/JasonBai007', otherUrl: 'https://github.com/JasonBai007' },
+              { name: 'LubanSeven', netlifyUrl: 'https://gitee.com/lubanseven', otherUrl: 'https://gitee.com/lubanseven' }
             ]
           },
           {
             id: 'mod-featured',
             title: '精选项目',
-            canCheck: true,
-            checking: false,
-            checked: false,
             links: [
-              { name: 'Easy Maker', netlifyUrl: 'https://easy-maker.netlify.app', otherUrl: 'https://easy-maker.netlify.app', status: '' },
-              { name: 'Easy Deploy', netlifyUrl: 'https://easy-deployer.netlify.app', otherUrl: 'https://easy-deployer.netlify.app', status: '' },
-              { name: 'Easy Differ', netlifyUrl: 'https://easy-differ.netlify.app', otherUrl: 'https://easy-differ.pages.dev', status: '' },
-              { name: 'Easy Chat', netlifyUrl: 'https://jasonbai008.github.io/easy-chat', otherUrl: 'https://jasonbai008.github.io/easy-chat', status: '' },
-              { name: 'File Reader', netlifyUrl: 'https://filereader.pages.dev', otherUrl: 'https://filereader.pages.dev', status: '' },
-              { name: '印象文档', netlifyUrl: 'https://easy-markit.netlify.app', otherUrl: 'https://mark-me.pages.dev', status: '' },
-              { name: '随心画板', netlifyUrl: 'https://easy-drawer.netlify.app', otherUrl: 'https://drawer.jasonbai.dpdns.org', status: '' },
-              { name: '智子 4.0 视频聊天搭子', netlifyUrl: 'https://zhizi4.netlify.app', otherUrl: 'https://jasonbai008.github.io/zhizi4', status: '' },
-              { name: '智子 3.0 语音聊天助手', netlifyUrl: 'https://zhizi3.netlify.app', otherUrl: 'https://jasonbai008.github.io/zhizi3', status: '' },
-              { name: '智子 2.0 智能体', netlifyUrl: 'https://zhizi2.netlify.app', otherUrl: 'https://jasonbai008.github.io/zhizi2', status: '' },
-              { name: '智子 1.0 你问我答', netlifyUrl: 'https://zhizi.netlify.app', otherUrl: 'https://zhiz.pages.dev', status: '' },
-              { name: '你说我写', netlifyUrl: 'https://live.jasonbai.dpdns.org/transcribe', otherUrl: 'https://live.jasonbai.dpdns.org/transcribe', status: '' },
-              { name: '水印魔术擦', netlifyUrl: 'https://paint.jasonbai.dpdns.org', otherUrl: 'https://paint.jasonbai.dpdns.org', status: '' },
+              { name: 'Easy Maker', netlifyUrl: 'https://easy-maker.netlify.app', otherUrl: 'https://easy-maker.netlify.app' },
+              { name: 'Easy Deploy', netlifyUrl: 'https://easy-deployer.netlify.app', otherUrl: 'https://easy-deployer.netlify.app' },
+              { name: 'Easy Differ', netlifyUrl: 'https://easy-differ.netlify.app', otherUrl: 'https://easy-differ.pages.dev' },
+              { name: 'Easy Chat', netlifyUrl: 'https://jasonbai008.github.io/easy-chat', otherUrl: 'https://jasonbai008.github.io/easy-chat' },
+              { name: 'File Reader', netlifyUrl: 'https://filereader.pages.dev', otherUrl: 'https://filereader.pages.dev' },
+              { name: '印象文档', netlifyUrl: 'https://easy-markit.netlify.app', otherUrl: 'https://mark-me.pages.dev' },
+              { name: '随心画板', netlifyUrl: 'https://easy-drawer.netlify.app', otherUrl: 'https://drawer.jasonbai.dpdns.org' },
+              { name: '智子 4.0 视频聊天搭子', netlifyUrl: 'https://zhizi4.netlify.app', otherUrl: 'https://jasonbai008.github.io/zhizi4' },
+              { name: '智子 3.0 语音聊天助手', netlifyUrl: 'https://zhizi3.netlify.app', otherUrl: 'https://jasonbai008.github.io/zhizi3' },
+              { name: '智子 2.0 智能体', netlifyUrl: 'https://zhizi2.netlify.app', otherUrl: 'https://jasonbai008.github.io/zhizi2' },
+              { name: '智子 1.0 你问我答', netlifyUrl: 'https://zhizi.netlify.app', otherUrl: 'https://zhiz.pages.dev' },
+              { name: '你说我写', netlifyUrl: 'https://live.jasonbai.dpdns.org/transcribe', otherUrl: 'https://live.jasonbai.dpdns.org/transcribe' },
             ]
           },
           {
             id: 'mod-audiobook',
             title: '有声书',
-            canCheck: true,
-            checking: false,
-            checked: false,
             links: [
-              { name: '明朝那些事儿', netlifyUrl: 'https://ming-story.netlify.app', otherUrl: 'https://jasonbai008.github.io/ming', status: '' },
-              { name: '刘慈欣有声小说', netlifyUrl: 'https://fictions.netlify.app', otherUrl: 'https://jasonbai008.github.io/book', status: '' },
-              { name: '球状闪电', netlifyUrl: 'https://jasonbai008.github.io/lightning', otherUrl: 'https://jasonbai008.github.io/lightning', status: '' },
-              { name: '梁冬对话倪海厦', netlifyUrl: 'https://nihaixia.netlify.app', otherUrl: 'https://nihaixia.pages.dev', status: '' },
-              { name: '焦虑症的自救', netlifyUrl: 'https://weekes.netlify.app', otherUrl: 'https://jasonbai008.github.io/selfhelp', status: '' },
-              { name: 'Sue\'s Songs', netlifyUrl: 'https://sue-songs.netlify.app', otherUrl: 'https://jasonbai008.github.io/sue-music', status: '' }
+              { name: '明朝那些事儿', netlifyUrl: 'https://ming-story.netlify.app', otherUrl: 'https://jasonbai008.github.io/ming' },
+              { name: '刘慈欣有声小说', netlifyUrl: 'https://fictions.netlify.app', otherUrl: 'https://jasonbai008.github.io/book' },
+              { name: '球状闪电', netlifyUrl: 'https://jasonbai008.github.io/lightning', otherUrl: 'https://jasonbai008.github.io/lightning' },
+              { name: '梁冬对话倪海厦', netlifyUrl: 'https://nihaixia.netlify.app', otherUrl: 'https://nihaixia.pages.dev' },
+              { name: '焦虑症的自救', netlifyUrl: 'https://weekes.netlify.app', otherUrl: 'https://jasonbai008.github.io/selfhelp' },
+              { name: 'Sue\'s Songs', netlifyUrl: 'https://sue-songs.netlify.app', otherUrl: 'https://jasonbai008.github.io/sue-music' }
             ]
           },
           {
             id: 'mod-finance',
             title: '金融理财',
-            canCheck: true,
-            checking: false,
-            checked: false,
             links: [
-              { name: '韭菜看盘', netlifyUrl: 'https://chives.netlify.app', otherUrl: 'https://jasonbai008.github.io/chives', status: '' },
-              { name: '工资刺客', netlifyUrl: 'https://salary-kit.netlify.app', otherUrl: 'https://salarykit.pages.dev', status: '' },
-              { name: '被动收入计算器', netlifyUrl: 'https://m-earn.netlify.app', otherUrl: 'https://m-earn.pages.dev', status: '' },
-              { name: 'QDII 额度助手', netlifyUrl: 'https://qdiie.netlify.app', otherUrl: 'https://jasonbai008.github.io/qdii', status: '' },
+              { name: '韭菜看盘', netlifyUrl: 'https://chives.netlify.app', otherUrl: 'https://jasonbai008.github.io/chives' },
+              { name: '工资刺客', netlifyUrl: 'https://salary-kit.netlify.app', otherUrl: 'https://salarykit.pages.dev' },
+              { name: '被动收入计算器', netlifyUrl: 'https://m-earn.netlify.app', otherUrl: 'https://m-earn.pages.dev' },
+              { name: 'QDII 额度助手', netlifyUrl: 'https://qdiie.netlify.app', otherUrl: 'https://jasonbai008.github.io/qdii' },
             ]
           },
           {
             id: 'mod-platform',
             title: '中台系统',
-            canCheck: true,
-            checking: false,
-            checked: false,
             links: [
-              { name: 'vue-starter', netlifyUrl: 'https://bai-vue-starter.netlify.app', otherUrl: 'https://jasonbai008.github.io/vue-starter', status: '' },
-              { name: 'vite-vue3-starter', netlifyUrl: 'https://vite-vue3-starter.netlify.app', otherUrl: 'https://jasonbai008.github.io/vite-vue3-starter', status: '' },
-              { name: 'react-spa', netlifyUrl: 'https://jasonbai007.github.io/reactSPA', otherUrl: 'https://jasonbai007.github.io/reactSPA', status: '' }
+              { name: 'vue-starter', netlifyUrl: 'https://bai-vue-starter.netlify.app', otherUrl: 'https://jasonbai008.github.io/vue-starter' },
+              { name: 'vite-vue3-starter', netlifyUrl: 'https://vite-vue3-starter.netlify.app', otherUrl: 'https://jasonbai008.github.io/vite-vue3-starter' },
+              { name: 'react-spa', netlifyUrl: 'https://jasonbai007.github.io/reactSPA', otherUrl: 'https://jasonbai007.github.io/reactSPA' }
             ]
           },
           {
             id: 'mod-tools',
             title: '工具类',
-            canCheck: true,
-            checking: false,
-            checked: false,
             links: [
-              { name: '精神抖擞', netlifyUrl: 'https://ddouyin.netlify.app', otherUrl: 'https://jasonbai008.github.io/douyin', status: '' },
-              { name: '点滴文档', netlifyUrl: 'https://lite-doc.netlify.app', otherUrl: 'https://jasonbai008.github.io/doc', status: '' },
-              { name: '鼠标放大镜', netlifyUrl: 'https://jasonbai008.github.io/microscope', otherUrl: 'https://jasonbai008.github.io/microscope', status: '' },
-              { name: 'Useful Cool JS', netlifyUrl: 'https://unpkg.com/useful-cool-js@latest/index.html', otherUrl: 'https://unpkg.com/useful-cool-js@latest/index.html', status: '' },
-              { name: 'Web Viewer', netlifyUrl: 'https://vue-viewer.netlify.app', otherUrl: 'https://vue-viewer.netlify.app', status: '' },
-              { name: 'Keeper', netlifyUrl: 'https://jasonbai007.github.io/keeper', otherUrl: 'https://jasonbai007.github.io/keeper', status: '' },
-              { name: 'Lottie Previewer', netlifyUrl: 'https://jasonbai008.github.io/lottie-previewer', otherUrl: 'https://jasonbai008.github.io/lottie-previewer', status: '' },
-              { name: 'Mock 可视化', netlifyUrl: 'https://jasonbai007.github.io/json-preview', otherUrl: 'https://jasonbai007.github.io/json-preview', status: '' },
-              { name: '小鸡拾色', netlifyUrl: 'https://jasonbai008.github.io/eye-dropper', otherUrl: 'https://jasonbai008.github.io/eye-dropper', status: '' },
-              { name: '表单生成器', netlifyUrl: 'https://jasonbai007.github.io/lego', otherUrl: 'https://jasonbai007.github.io/lego', status: '' },
-              { name: '简繁转换器', netlifyUrl: 'https://jasonbai008.github.io/converter', otherUrl: 'https://jasonbai008.github.io/converter', status: '' },
-              { name: '周报记录器', netlifyUrl: 'https://jasonbai007.github.io/vue-have-done', otherUrl: 'https://jasonbai007.github.io/vue-have-done', status: '' },
-              { name: '留言板', netlifyUrl: 'https://feedback-me.netlify.app', otherUrl: 'https://feedback-me.netlify.app', status: '' },
-              { name: '丝瓜瓤', netlifyUrl: 'https://byy.netlify.app', otherUrl: 'https://byy.pages.dev', status: '' },
-              { name: '夜猫小子', netlifyUrl: 'https://nightcat.netlify.app', otherUrl: 'https://jasonbai008.github.io/xch' }
+              { name: '精神抖擞', netlifyUrl: 'https://ddouyin.netlify.app', otherUrl: 'https://jasonbai008.github.io/douyin' },
+              { name: '点滴文档', netlifyUrl: 'https://lite-doc.netlify.app', otherUrl: 'https://jasonbai008.github.io/doc' },
+              { name: '鼠标放大镜', netlifyUrl: 'https://jasonbai008.github.io/microscope', otherUrl: 'https://jasonbai008.github.io/microscope' },
+              { name: 'Useful Cool JS', netlifyUrl: 'https://unpkg.com/useful-cool-js@latest/index.html', otherUrl: 'https://unpkg.com/useful-cool-js@latest/index.html' },
+              { name: 'Web Viewer', netlifyUrl: 'https://vue-viewer.netlify.app', otherUrl: 'https://vue-viewer.netlify.app' },
+              { name: 'Keeper', netlifyUrl: 'https://jasonbai007.github.io/keeper', otherUrl: 'https://jasonbai007.github.io/keeper' },
+              { name: 'Lottie Previewer', netlifyUrl: 'https://jasonbai008.github.io/lottie-previewer', otherUrl: 'https://jasonbai008.github.io/lottie-previewer' },
+              { name: 'Mock 可视化', netlifyUrl: 'https://jasonbai007.github.io/json-preview', otherUrl: 'https://jasonbai007.github.io/json-preview' },
+              { name: '小鸡拾色', netlifyUrl: 'https://jasonbai008.github.io/eye-dropper', otherUrl: 'https://jasonbai008.github.io/eye-dropper' },
+              { name: '表单生成器', netlifyUrl: 'https://jasonbai007.github.io/lego', otherUrl: 'https://jasonbai007.github.io/lego' },
+              { name: '简繁转换器', netlifyUrl: 'https://jasonbai008.github.io/converter', otherUrl: 'https://jasonbai008.github.io/converter' },
+              { name: '周报记录器', netlifyUrl: 'https://jasonbai007.github.io/vue-have-done', otherUrl: 'https://jasonbai007.github.io/vue-have-done' },
+              { name: '留言板', netlifyUrl: 'https://feedback-me.netlify.app', otherUrl: 'https://feedback-me.netlify.app' },
+              { name: '丝瓜瓤', netlifyUrl: 'https://byy.netlify.app', otherUrl: 'https://byy.pages.dev' },
+              { name: '夜猫小子', netlifyUrl: 'https://nightcat.netlify.app', otherUrl: 'https://jasonbai008.github.io/xch' },
+              { name: '水印魔术擦', netlifyUrl: 'https://paint.jasonbai.dpdns.org', otherUrl: 'https://paint.jasonbai.dpdns.org' },
             ]
           },
           {
             id: 'mod-games',
             title: '游戏类',
-            canCheck: true,
-            checking: false,
-            checked: false,
             links: [
-              { name: '火眼金睛', netlifyUrl: 'https://fiery-eyes.netlify.app', otherUrl: 'https://jasonbai008.github.io/eyesight', status: '' },
-              { name: '见字如面', netlifyUrl: 'https://jasonbai008.github.io/writing', otherUrl: 'https://jasonbai008.github.io/writing', status: '' },
-              { name: '镜像画板', netlifyUrl: 'https://jasonbai008.github.io/mirror', otherUrl: 'https://jasonbai008.github.io/mirror', status: '' },
-              { name: '蒜瓣葱白', netlifyUrl: 'https://github.com/JasonBai007/suanban', otherUrl: 'https://github.com/JasonBai007/suanban', status: '' },
-              { name: '叉烧包', netlifyUrl: 'https://x-ball.netlify.app', otherUrl: 'https://jasonbai008.github.io/xball', status: '' },
-              { name: '黄金鸟', netlifyUrl: 'https://golden-birds.netlify.app', otherUrl: 'https://jasonbai008.github.io/birds', status: '' },
-              { name: '极限收敛', netlifyUrl: 'https://jasonbai008.github.io/random', otherUrl: 'https://jasonbai008.github.io/random', status: '' },
-              { name: 'Audio V', netlifyUrl: 'https://jasonbai008.github.io/audio-v', otherUrl: 'https://jasonbai008.github.io/audio-v', status: '' },
-              { name: '夜猫牌古筝', netlifyUrl: 'https://jasonbai008.github.io/zither', otherUrl: 'https://jasonbai008.github.io/zither', status: '' }
+              { name: '火眼金睛', netlifyUrl: 'https://fiery-eyes.netlify.app', otherUrl: 'https://jasonbai008.github.io/eyesight' },
+              { name: '见字如面', netlifyUrl: 'https://jasonbai008.github.io/writing', otherUrl: 'https://jasonbai008.github.io/writing' },
+              { name: '镜像画板', netlifyUrl: 'https://jasonbai008.github.io/mirror', otherUrl: 'https://jasonbai008.github.io/mirror' },
+              { name: '蒜瓣葱白', netlifyUrl: 'https://github.com/JasonBai007/suanban', otherUrl: 'https://github.com/JasonBai007/suanban' },
+              { name: '叉烧包', netlifyUrl: 'https://x-ball.netlify.app', otherUrl: 'https://jasonbai008.github.io/xball' },
+              { name: '黄金鸟', netlifyUrl: 'https://golden-birds.netlify.app', otherUrl: 'https://jasonbai008.github.io/birds' },
+              { name: '极限收敛', netlifyUrl: 'https://jasonbai008.github.io/random', otherUrl: 'https://jasonbai008.github.io/random' },
+              { name: 'Audio V', netlifyUrl: 'https://jasonbai008.github.io/audio-v', otherUrl: 'https://jasonbai008.github.io/audio-v' },
+              { name: '夜猫牌古筝', netlifyUrl: 'https://jasonbai008.github.io/zither', otherUrl: 'https://jasonbai008.github.io/zither' }
             ]
           },
           {
             id: 'mod-miniprogram',
             title: '小程序',
-            canCheck: false,
             links: [
               { name: '慧眼识材', netlifyUrl: 'https://blog.jasonbai.dpdns.org/tech/mp1.jpg', otherUrl: 'https://blog.jasonbai.dpdns.org/tech/mp1.jpg' },
               { name: '颜值几何', netlifyUrl: 'https://blog.jasonbai.dpdns.org/tech/mp3.jpg', otherUrl: 'https://blog.jasonbai.dpdns.org/tech/mp3.jpg' },
@@ -581,35 +497,6 @@
          */
         formatUrl(url) {
           return url ? url.replace('https://', '') : '';
-        },
-        /**
-         * 检查单个 URL 的连通性
-         * @param {Object} link - 链接对象
-         */
-        async checkUrl(link) {
-          link.status = "checking";
-          const url = this.currentServer === 'Others' ? link.otherUrl : link.netlifyUrl;
-          const ctrl = new AbortController();
-          const tid = setTimeout(() => ctrl.abort(), 6000);
-          try {
-            await fetch(url, { mode: "no-cors", signal: ctrl.signal });
-            link.status = "ok";
-          } catch {
-            link.status = "fail";
-          } finally {
-            clearTimeout(tid);
-          }
-        },
-        /**
-         * 检查特定模块下的所有链接
-         * @param {Object} module - 模块对象
-         */
-        async checkModule(module) {
-          module.checking = true;
-          const checkPromises = module.links.map(link => this.checkUrl(link));
-          await Promise.all(checkPromises);
-          module.checking = false;
-          module.checked = true;
         }
       },
       mounted() {
